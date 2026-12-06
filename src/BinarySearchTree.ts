@@ -101,4 +101,14 @@ export class BinarySearchTree<T extends IComparable> {
             }
         }
     }
+
+    /*
+     get length( ): number – retorna a quantidade de elementos da árvore
+      min( ): T
+      max( ): T
+      remove (element: T): T | null
+      inOrderTraverse( ): string – retorna uma string com os elementos da árvore em ordem crescente
+      preOrderTraverse( ): string – retorna uma string com os elementos da árvore seguindo a ordem
+     da raiz para as folhas, e da esquerda para a direita.
+    */
 }
