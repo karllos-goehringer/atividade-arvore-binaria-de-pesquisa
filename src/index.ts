@@ -24,3 +24,7 @@ console.log("Raiz:", arvore.root?.toString());
 console.log("Busca 60:", arvore.search(new Numero(60))?.toString() ?? "não encontrado");
 console.log("Busca 99:", arvore.search(new Numero(99))?.toString() ?? "não encontrado");
 console.log("Inserir 30 de novo:", arvore.insert(new Numero(30)));
+
+console.log("Em ordem:", arvore.inOrderTraverse());
+console.log("Pré-ordem:", arvore.preOrderTraverse());
+console.log("Árvore vazia:", JSON.stringify(new BinarySearchTree<Numero>().inOrderTraverse()));

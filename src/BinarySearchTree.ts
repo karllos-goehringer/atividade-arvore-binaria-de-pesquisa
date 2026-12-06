@@ -27,7 +27,7 @@ class BinaryTreeNode<T extends IComparable> {
             if (this.right != null) {
                 rightHeight = this.right.height();
             }
-            
+
             return 1 + (leftHeight > rightHeight ? leftHeight : rightHeight);
         }
     }
@@ -44,8 +44,8 @@ export class BinarySearchTree<T extends IComparable> {
         }
     }
 
-    public get root(): T | undefined{
-        if(this._root == null) {
+    public get root(): T | undefined {
+        if (this._root == null) {
             return undefined;
         }
         return this._root.element;
@@ -66,14 +66,14 @@ export class BinarySearchTree<T extends IComparable> {
             if (node.left == null) {
                 node.left = new BinaryTreeNode(newElement);
             } else {
-                this.insertNode(node.left, newElement);
+                return this.insertNode(node.left, newElement);
             }
         } else { //Caso newElement > node.element
             if (comparation != 0) {
                 if (node.right == null) {
                     node.right = new BinaryTreeNode(newElement);
                 } else {
-                    this.insertNode(node.right, newElement);
+                    return this.insertNode(node.right, newElement);
                 }
             } else { //Caso newElement == node.element
                 console.log("Elemento já existe na árvore.");
@@ -90,7 +90,7 @@ export class BinarySearchTree<T extends IComparable> {
     private searchNode(node: BinaryTreeNode<T> | null, searchedElement: T): T | null {
         if (node == null) {
             return null;
-        } else{
+        } else {
             let comparation: number = node.element.compareTo(searchedElement);
             if (comparation == 0) { //Caso searchedElement == node.element
                 return node.element;
@@ -101,14 +101,100 @@ export class BinarySearchTree<T extends IComparable> {
             }
         }
     }
+    public get length(): number {
+        return this.countNodes(this._root);
+    }
 
-    /*
-     get length( ): number – retorna a quantidade de elementos da árvore
-      min( ): T
-      max( ): T
-      remove (element: T): T | null
-      inOrderTraverse( ): string – retorna uma string com os elementos da árvore em ordem crescente
-      preOrderTraverse( ): string – retorna uma string com os elementos da árvore seguindo a ordem
-     da raiz para as folhas, e da esquerda para a direita.
-    */
+    private countNodes(node: BinaryTreeNode<T> | null): number {
+        if (node == null) {
+            return 0;
+        }
+        return 1 + this.countNodes(node.left) + this.countNodes(node.right);
+    }
+
+    public min(): T {
+        if (this._root == null) {
+            throw new Error("A árvore está vazia.");
+        }
+        let node: BinaryTreeNode<T> = this._root;
+        while (node.left != null) { //O menor elemento é o nó mais à esquerda
+            node = node.left;
+        }
+        return node.element;
+    }
+
+    public max(): T {
+        if (this._root == null) {
+            throw new Error("A árvore está vazia.");
+        }
+        let node: BinaryTreeNode<T> = this._root;
+        while (node.right != null) { //O maior elemento é o nó mais à direita
+            node = node.right;
+        }
+        return node.element;
+    }
+
+    public remove(element: T): T | null {
+        let removedElement: T | null = this.search(element);
+        if (removedElement == null) {
+            return null;
+        }
+        this._root = this.removeNode(this._root, element);
+        return removedElement;
+    }
+
+    //Retorna a nova raiz da subárvore após a remoção
+    private removeNode(node: BinaryTreeNode<T> | null, element: T): BinaryTreeNode<T> | null {
+        if (node == null) {
+            return null;
+        }
+        let comparation: number = node.element.compareTo(element);
+        if (comparation > 0) { //Caso element < node.element
+            node.left = this.removeNode(node.left, element);
+        } else if (comparation < 0) { //Caso element > node.element
+            node.right = this.removeNode(node.right, element);
+        } else { //Caso element == node.element
+            if (node.left == null) { //Folha ou apenas filho à direita
+                return node.right;
+            }
+            if (node.right == null) { //Apenas filho à esquerda
+                return node.left;
+            }
+            //Dois filhos: substitui pelo sucessor (menor elemento da subárvore direita)
+            let successor: BinaryTreeNode<T> = node.right;
+            while (successor.left != null) {
+                successor = successor.left;
+            }
+            node.element = successor.element;
+            node.right = this.removeNode(node.right, successor.element);
+        }
+        return node;
+    }
+    // em ordem
+    private inOrder(node: BinaryTreeNode<T> | null, result: string[]) {
+        if (node === null) return;
+        this.inOrder(node.left, result);   // esquerda
+        result.push(String(node.element));   // nó
+        this.inOrder(node.right, result);  // direita
+    }
+
+    // pré-ordem
+    private preOrder(node: BinaryTreeNode<T> | null, result: string[]) {
+        if (node === null) return;
+        result.push(String(node.element));   // nó
+        this.preOrder(node.left, result);  // esquerda
+        this.preOrder(node.right, result); // direita
+    }
+
+    public inOrderTraverse(): string {
+        const result: string[] = [];
+        this.inOrder(this._root, result);
+        return result.join(" ");
+    }
+
+    public preOrderTraverse(): string {
+        const result: string[] = [];
+        this.preOrder(this._root, result);
+        return result.join(" ");
+    }
 }
