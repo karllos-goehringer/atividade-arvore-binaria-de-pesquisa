@@ -101,6 +101,7 @@ export class BinarySearchTree<T extends IComparable> {
             }
         }
     }
+
     public get length(): number {
         return this.countNodes(this._root);
     }
@@ -170,31 +171,100 @@ export class BinarySearchTree<T extends IComparable> {
         }
         return node;
     }
-    // em ordem
-    private inOrder(node: BinaryTreeNode<T> | null, result: string[]) {
-        if (node === null) return;
-        this.inOrder(node.left, result);   // esquerda
-        result.push(String(node.element));   // nó
-        this.inOrder(node.right, result);  // direita
+
+    // Em-ordem: esquerda -> nó -> direita
+    private inOrder(node: BinaryTreeNode<T> | null, result: T[]): void {
+        if (node == null) return;
+        this.inOrder(node.left, result);
+        result.push(node.element);
+        this.inOrder(node.right, result);
     }
 
-    // pré-ordem
-    private preOrder(node: BinaryTreeNode<T> | null, result: string[]) {
-        if (node === null) return;
-        result.push(String(node.element));   // nó
-        this.preOrder(node.left, result);  // esquerda
-        this.preOrder(node.right, result); // direita
+    // Pré-ordem: nó -> esquerda -> direita
+    private preOrder(node: BinaryTreeNode<T> | null, result: T[]): void {
+        if (node == null) return;
+        result.push(node.element);
+        this.preOrder(node.left, result);
+        this.preOrder(node.right, result);
+    }
+
+    // Pós-ordem genérico: esquerda -> direita -> nó
+    private postOrder(
+        node: BinaryTreeNode<T> | null,
+        visit: (node: BinaryTreeNode<T>) => BinaryTreeNode<T> | null
+    ): BinaryTreeNode<T> | null {
+        if (node == null) return null;
+        node.left = this.postOrder(node.left, visit);
+        node.right = this.postOrder(node.right, visit);
+        return visit(node);
     }
 
     public inOrderTraverse(): string {
-        const result: string[] = [];
+        const result: T[] = [];
         this.inOrder(this._root, result);
-        return result.join(" ");
+        return result.map(element => String(element)).join(" ");
     }
 
     public preOrderTraverse(): string {
-        const result: string[] = [];
+        const result: T[] = [];
         this.preOrder(this._root, result);
+        return result.map(element => String(element)).join(" ");
+    }
+
+    public postOrderTraverse(): string {
+        const result: string[] = [];
+        this.postOrder(this._root, (node) => {
+            result.push(String(node.element));
+            return node;
+        });
         return result.join(" ");
+    }
+
+    // Balanceamento em lote: extrai toda a árvore em-ordem e reconstrói recursivamente
+    public balance(): void {
+        this._root = this.rebuildSubtree(this._root);
+    }
+
+    // Balanceamento parcial: percorre em pós-ordem e reconstrói apenas subárvores desbalanceadas
+    public balancePartial(tolerance: number = 1): void {
+        const limit = tolerance < 1 ? 1 : tolerance;
+        this._root = this.postOrder(this._root, (node) => {
+            const balanceFactor = this.getBalanceFactor(node);
+            if (Math.abs(balanceFactor) > limit) {
+                return this.rebuildSubtree(node);
+            }
+            return node;
+        });
+    }
+
+    private rebuildSubtree(node: BinaryTreeNode<T> | null): BinaryTreeNode<T> | null {
+        if (node == null) return null;
+        const elements: T[] = [];
+        this.inOrder(node, elements);
+        return this.buildBalanced(elements, 0, elements.length - 1);
+    }
+
+    private buildBalanced(
+        elements: T[],
+        start: number,
+        end: number
+    ): BinaryTreeNode<T> | null {
+        if (start > end) return null;
+
+        const mid = Math.floor((start + end) / 2);
+        const newNode = new BinaryTreeNode<T>(elements[mid]);
+
+        newNode.left = this.buildBalanced(elements, start, mid - 1);
+        newNode.right = this.buildBalanced(elements, mid + 1, end);
+
+        return newNode;
+    }
+
+    private getHeight(node: BinaryTreeNode<T> | null): number {
+        return node == null ? -1 : node.height();
+    }
+
+    private getBalanceFactor(node: BinaryTreeNode<T>): number {
+        return this.getHeight(node.left) - this.getHeight(node.right);
     }
 }

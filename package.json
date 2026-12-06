@@ -16,6 +16,7 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "nodemon": "^3.1.14",
+    "tinybench": "^6.2.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }
