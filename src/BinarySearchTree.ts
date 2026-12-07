@@ -1,4 +1,5 @@
 import { IComparable } from "./IComparable";
+import { ReadonlyBinaryTreeNode } from "./ReadonlyBinaryTreeNode";
 
 class BinaryTreeNode<T extends IComparable> {
     public element: T;
@@ -31,6 +32,12 @@ class BinaryTreeNode<T extends IComparable> {
             return 1 + (leftHeight > rightHeight ? leftHeight : rightHeight);
         }
     }
+
+    public balanceFactor(): number {
+        const leftHeight = this.left == null ? -1 : this.left.height();
+        const rightHeight = this.right == null ? -1 : this.right.height();
+        return leftHeight - rightHeight;
+    }
 }
 
 export class BinarySearchTree<T extends IComparable> {
@@ -49,6 +56,14 @@ export class BinarySearchTree<T extends IComparable> {
             return undefined;
         }
         return this._root.element;
+    }
+
+    public get rootNode(): ReadonlyBinaryTreeNode<T> | null {
+        return this._root;
+    }
+
+    public get height(): number {
+        return this.getHeight(this._root);
     }
 
     public insert(newElement: T): boolean {
