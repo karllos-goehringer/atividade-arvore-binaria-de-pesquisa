@@ -13,8 +13,8 @@ const METADE = TOTAL_CONTATOS / 2;
 const TOTAL_REMOCOES = 50;
 const CONTATOS_A_REMOVER = Array.from({ length: TOTAL_REMOCOES }, (_, indice) => new ContatoDemo(indice + 1));
 
-const TEMPO_POR_ESTRATEGIA_MS = 500;
-const TEMPO_DE_AQUECIMENTO_MS = 200;
+const TEMPO_POR_ESTRATEGIA_MS = 1000;
+const TEMPO_DE_AQUECIMENTO_MS = 500;
 const MICROSSEGUNDOS_POR_MILISSEGUNDO = 1000;
 
 const COLUNA_DA_MEDIANA = "Mediana (µs)";
@@ -38,7 +38,12 @@ export async function executarDemoDesempenho(): Promise<void> {
     titulo("BALANCEAMENTO: balance() x balancePartial() x AVL");
     mostrarAmostraVisual();
 
-    const cenarios = [leituraAposInsercoes(), leituraAposRemocoes(), cicloDeRemocoes()];
+    const cenarios = [
+        leituraAposInsercoes(),
+        cicloDeInsercoes(),
+        leituraAposRemocoes(),
+        cicloDeRemocoes(),
+    ];
 
     await medir(cenarios[0]);
 
@@ -47,7 +52,6 @@ export async function executarDemoDesempenho(): Promise<void> {
         console.log(`  ${cenario.comoLer}`);
         mostrarTabela(await medir(cenario));
     }
-    console.log("\n  Diferenças abaixo de 2x são ruído de medição.");
 }
 
 function mostrarAmostraVisual(): void {
@@ -100,6 +104,28 @@ function leituraAposInsercoes(): Cenario {
         titulo: `CENÁRIO 1A: pré-ordem após ${TOTAL_CONTATOS} inserções`,
         comoLer: "A BST balanceia na leitura; a AVL já pagou a cada insert.",
         estrategias: estrategiasDeLeitura(() => criarBST(massa), criarAVL(massa)),
+    };
+}
+
+function cicloDeInsercoes(): Cenario {
+    const massa = gerarMassaMista();
+    return {
+        titulo: `CENÁRIO 1B: ${TOTAL_CONTATOS} inserções + balanceamento + pré-ordem`,
+        comoLer: "A BST insere direto e balanceia uma vez no fim; a AVL rotaciona a cada insert.",
+        estrategias: [
+            {
+                nome: `BST: ${TOTAL_CONTATOS} inserções + balance() + preOrder`,
+                medir: () => balancearELer(criarBST(massa)),
+            },
+            {
+                nome: `BST: ${TOTAL_CONTATOS} inserções + balancePartial(${TOLERANCIA}) + preOrder`,
+                medir: () => balancearEmParteELer(criarBST(massa)),
+            },
+            {
+                nome: `AVL: ${TOTAL_CONTATOS} inserções (rebalanceando) + preOrder`,
+                medir: () => ler(criarAVL(massa)),
+            },
+        ],
     };
 }
 

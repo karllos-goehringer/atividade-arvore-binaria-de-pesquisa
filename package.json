@@ -8,7 +8,12 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "demo": "tsx src/index.ts"
+    "demo": "tsx src/index.ts",
+    "demo:avl": "tsx src/index.ts avl",
+    "demo:funcionamento": "tsx src/index.ts funcionamento",
+    "demo:utilidade": "tsx src/index.ts utilidade",
+    "demo:desempenho": "tsx src/index.ts desempenho",
+    "demo:todas": "tsx src/index.ts todas"
   },
   "keywords": [],
   "author": "",
